@@ -1,8 +1,8 @@
 # Build VOCOLOCO Study
 
-[العربية](compile.ar.md) · [Install a prebuilt ZIP](README.md#install)
+[العربية](compile.ar.md) · [Install a prebuilt release](README.md#install)
 
-Start in the project folder. Use **CMake 3.22 or later**. The first plugin build downloads JUCE 8.0.8, verifies its SHA-256 and keeps it inside the build directory. The preset bank is included. Each script builds Release, runs CTest and stops on a failure. Neither script installs plugins or uploads anything.
+Start in the project folder. Use **CMake 3.22 or later**. The first plugin build downloads JUCE 8.0.8, verifies its SHA-256 and keeps it inside the build directory. The preset bank and 13 images in `assets/` are included. Each script builds Release, runs CTest and stops on a failure. Neither script installs plugins or uploads anything.
 
 ```sh
 git clone https://github.com/qMvhmoud/VOCOLOCO.git
@@ -51,11 +51,11 @@ cmake --build build/core --config Release
 ctest --test-dir build/core -C Release --output-on-failure
 ```
 
-A plugin build also checks host state, XML, audio processing and an offscreen editor render. To check all 813 preset files, first run `python3 tools/export_chains.py` on macOS with a C++17 compiler. Run this once in a checkout without `Presets/` or `Presets.zip`. Run the build script again to include the new test.
+A plugin build also checks host state, XML, audio processing and all six editor pages, preset navigation, Arabic search, resizing and knob gestures offscreen. To check all 813 preset files, first run `python3 tools/export_chains.py` on macOS with a C++17 compiler. Run this once in a checkout without `Presets/` or `Presets.zip`. Run the build script again to include the new test.
 
 ## How the Windows release was built on macOS
 
-The release uses an experimental cross-build. The native Visual Studio script hasn’t been run on a Windows machine. For the cross-build, put [LLVM-MinGW 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) (UCRT), Ninja and Wine on PATH. Use a dedicated Wine prefix with Bitstream Vera Sans installed for the editor test. The local release used CMake 3.31.6 and Wine 11.23.
+The release uses an experimental cross-build. The native Visual Studio script hasn’t been run on a Windows machine. For the cross-build, put [LLVM-MinGW 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) (UCRT), Ninja and Wine on PATH. Use a dedicated Wine prefix with Bitstream Vera Sans and Arial (regular and bold) installed for the editor test. The local release used CMake 3.31.6 and Wine 11.23.
 
 ```sh
 cmake -S . -B build/win-cross -G Ninja --toolchain tools/windows-x64.cmake \

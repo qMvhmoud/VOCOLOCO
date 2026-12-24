@@ -6,7 +6,7 @@ This is an independent reconstruction of ElSman’s VOCOLOCO 1.1.0. Read [README
 
 - `src/Engine.cpp` handles preparation, level ramps, smoothing and processing in blocks of up to 32 frames. Keep allocations, file access and UI work off the audio thread.
 - `src/Pitch.cpp`, `Tone.cpp`, `Motion.cpp`, `Space.cpp` and `Learn.cpp` implement the individual stages. Document changes to signal order or inferred constants in `docs/`.
-- `src/Plugin.cpp` contains the JUCE adapter, editor and host state. Preserve the Study plugin IDs and stable parameter IDs for saved sessions.
+- `src/Plugin.cpp` contains the JUCE adapter and host state. `src/Canvas.h` places the controls in a 1120 × 700 coordinate system. See [the editor notes](docs/editor.md) for graphics, animation and testing. Preserve the Study plugin IDs and stable parameter IDs for saved sessions.
 - `src/Presets.cpp` expands recipes into Lead, Hook and Adlib. `data/*.inc` contains UTF-8 tables extracted from the reference build. Keep their ordering consistent with `src/Presets.h`.
 - `src/UserPreset.h` reads and writes 73 natural-unit controls. Preserve input gain, bypass, the gate switch and threshold, key, scale and limiter when loading presets.
 
@@ -18,4 +18,4 @@ For preset changes, run `python3 tools/export_chains.py` in a fresh checkout bef
 
 ## Releases
 
-Build locally. Keep installers, decompiler listings, downloaded dependencies, exported banks, archives and build directories out of Git. The release has two assets, `VOCOLOCO-Study-Windows-x64.zip` and `VOCOLOCO-Study-macOS-Universal.zip`. Preserve the entire VST3 bundle. Check the Mac signatures after extraction, report which tests ran under emulation and distinguish those checks from DAW testing. There are no GitHub Actions workflows.
+Build locally. Keep installers, decompiler listings, downloaded dependencies, exported banks, archives and build directories out of Git. The release has two assets, `VOCOLOCO-Study-Windows-x64.zip` and `VOCOLOCO-Study-macOS-Universal.dmg`. Preserve the entire VST3 bundle. Mount the DMG and check the Mac signatures, report which tests ran under emulation and distinguish those checks from DAW testing. There are no GitHub Actions workflows.

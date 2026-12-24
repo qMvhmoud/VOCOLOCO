@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(VocoStudy VERSION 1.1.0 LANGUAGES C CXX)
+project(VocoStudy VERSION 1.1.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -35,6 +35,11 @@ if(VOCO_PLUGIN)
             URL_HASH SHA256=08abd711eb0345972974d589648f5c8829cb478bc513ddb34836664b0b36d152)
         FetchContent_MakeAvailable(JUCE)
     endif()
+    juce_add_binary_data(VocoArt SOURCES
+        assets/chassis.jpg assets/washer.png assets/drum.png assets/eye.png assets/glass.png
+        assets/knobL.png assets/knobS.png assets/button.png assets/i_duck.png
+        assets/i_mic.png assets/i_note.png assets/i_shirt.png assets/i_sock.png)
+    set_target_properties(VocoArt PROPERTIES POSITION_INDEPENDENT_CODE ON)
     set(formats VST3 Standalone)
     if(APPLE)
         list(APPEND formats AU)
@@ -69,7 +74,7 @@ if(VOCO_PLUGIN)
     target_sources(VocoStudy PRIVATE src/Plugin.cpp)
     target_compile_definitions(VocoStudy PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0)
-    target_link_libraries(VocoStudy PRIVATE voco_core juce::juce_audio_utils)
+    target_link_libraries(VocoStudy PRIVATE voco_core VocoArt juce::juce_audio_utils)
 endif()
 
 if(VOCO_PLUGIN AND BUILD_TESTING)
