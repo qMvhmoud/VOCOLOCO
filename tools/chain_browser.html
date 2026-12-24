@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOCOLOCO • Vocal chains</title>
+<style>
+:root{color-scheme:dark;--base:#12171a;--nav:#191f23;--line:#30393e;--text:#f4f3ea;--quiet:#abb6bd;--acid:#d5fa77;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+button:hover{color:var(--acid)}
+aside{background:var(--nav);width:305px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;border-right:1px solid var(--line);padding:26px 13px 10px}
+.brand{font-size:20px;font-weight:850;letter-spacing:-.7px;display:flex;gap:12px;align-items:center;margin:0 10px 24px}
+.brand small{margin-left:auto;font:11px var(--mono);letter-spacing:1px;color:var(--quiet)}
+svg{color:var(--acid);vertical-align:middle}
+.filters{display:grid;gap:10px;padding:0 8px}
+input,select{background:#12171a;border:1px solid #3c474c;border-radius:7px;padding:9px 12px;width:100%;font-size:14px}
+input::placeholder{color:var(--quiet)}
+select{appearance:none;padding-right:25px;background:linear-gradient(45deg,transparent 50%,#b5bfc4 50%) calc(100% - 17px) 50% / 5px 5px no-repeat,linear-gradient(135deg,#b5bfc4 50%,transparent 50%) calc(100% - 12px) 50% / 5px 5px no-repeat,#12171a}
+.caption{font:600 11px/1.5 var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--quiet)}
+#total{margin:22px 11px 9px}
+#presets{overflow:auto;scrollbar-color:#4b575c transparent;scrollbar-width:thin;padding-right:3px}
+#presets button{display:flex;align-items:center;gap:13px;font-size:14px;font-weight:500;line-height:1.25;text-align:left;width:100%;padding:12px;border-radius:6px;color:#dae0e1}
+#presets button:hover{background:#252e34}
+#presets button[aria-current=true]{background:var(--acid);color:#182008;font-weight:700}
+#presets span{font:11px var(--mono);opacity:.7}
+main{margin-left:305px;max-width:1220px;padding:34px clamp(24px,4.4vw,82px) 60px}
+header,.line,.controls,.modes,.btns,.tempo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:22px;flex-wrap:wrap}
+.btns{gap:9px}
+.btns button,#reset{background:#222a2e;border:1px solid #3d484d;padding:9px 15px;border-radius:7px;font-size:14px;font-weight:600}
+.btns #download{background:var(--acid);color:#172007;border-color:transparent}
+.btns #download:hover{background:#ebffb7}
+.btns #download svg{color:inherit;margin-right:5px}
+.title{padding:30px 0 23px}
+#category{color:var(--acid)}
+h1{font-size:clamp(34px,4.6vw,66px);margin:7px 0 0;line-height:1.07;letter-spacing:-.045em;font-weight:730}
+#aliases{color:var(--quiet);margin-top:7px;font-size:16px;display:block;width:fit-content}
+.controls{flex-wrap:wrap}
+.modes{border:1px solid #374249;padding:4px;gap:0;border-radius:9px;background:#1a2226}
+.modes button{min-width:77px;border-radius:5px;padding:7px 17px;font-size:14px;font-weight:600;color:var(--quiet)}
+.modes button[aria-pressed=true]{background:#e2e8eb;color:var(--base)}
+.tempo{font:12px var(--mono);color:var(--quiet)}
+#bpm{width:78px;background:var(--nav);text-align:center;padding:7px;color:var(--text);font:14px var(--mono)}
+#info,footer{font-size:13px;color:var(--quiet);line-height:1.6}
+#info{margin:14px 0 26px}
+.line{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.line span:last-child{letter-spacing:.4px}
+#chain article{display:grid;grid-template-columns: minmax(155px,22%) 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+h2{font-size:16px;font-weight:650;margin:0;display:flex;gap:12px;align-items:baseline;line-height:1.3}
+h2 span{font:12px var(--mono);color:var(--acid)}
+dl{display:flex;flex-wrap:wrap;column-gap:clamp(15px,2.1vw,36px);row-gap:12px;margin:0}
+dt{font-weight:500;font-size:12px;color:var(--quiet)}
+dd{margin:2px 0 0;font:500 15px/1.35 var(--mono);white-space:nowrap;letter-spacing:-.4px}
+.calc{color:#a7bcca;font-size:12px;display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:12px}
+.calc:before{content:'CALC';color:#9cafb9;font:10px/18px var(--mono);letter-spacing:1px}
+.change{color:var(--acid)}
+footer{margin-top:18px}
+#empty{padding:40px 5px}
+#mobile{display:none}
+#chain article:last-child dd{color:var(--acid)}
+@media(max-width:900px){aside{width:250px} main{margin-left:250px;padding:22px}#chain article{grid-template-columns:1fr;gap:10px}dl,.calc{padding-left:27px}}
+@media(max-width:700px){aside{width:auto;border:none;position:static;padding:16px 10px}main{margin:0;padding:19px}#presets,#total{display:none}#mobile{display:block;grid-column:span 2}.filters{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:7px}.brand{margin-bottom:14px}header{padding-bottom:16px}header .caption{display:none}.btns{width:100%}.tempo{gap:5px}.modes button{min-width:60px;padding:7px 10px}.title{padding:20px 0}#info{margin-bottom:20px}dl{gap:12px 24px}}
+@media print{aside,header,.modes button[aria-pressed=false],.btns{display:none}body,main,.modes input,.tempo input{margin:0;background:white;color:black;padding:0}*{color:black!important}article{break-inside:avoid}#chain article{padding:9px 0;grid-template-columns:22% 1fr;gap:4px}.title{padding:0}.calc,dl{padding:0}}
+</style>
+</head>
+<body>
+<aside>
+<div class="brand"><svg width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M2 12v4M7.5 6v16M13 2v24M18.5 8v12M24 12v4"/></svg>VOCOLOCO<small>1.1.0</small></div>
+<div class="filters">
+<input id="search" dir="auto" type="search" placeholder="Search presets" aria-label="Search preset names and keywords" autocomplete="off">
+<select id="bank" aria-label="Preset category"></select>
+<select id="mobile" aria-label="Choose preset"></select>
+</div>
+<div class="caption" id="total" aria-live="polite"></div>
+<nav id="presets" aria-label="Presets"></nav>
+</aside>
+<main>
+<section id="empty" hidden><h1>No matches</h1><p>Try a shorter name or choose another category.</p><button id="reset">Clear filters</button></section>
+<div id="detail">
+<header>
+<div class="caption">Vocal chain library</div>
+<div class="btns">
+<button id="text">Save chain notes</button>
+<button id="download"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>Save .voco</button>
+</div>
+</header>
+<section class="title">
+<div class="caption" id="category"></div>
+<h1 id="name"></h1>
+<div id="aliases" dir="auto"></div>
+</section>
+<div class="controls">
+<div id="modes" class="modes" role="group" aria-label="Variant"></div>
+<label class="tempo"><input id="bpm" type="number" step="1" min="40" max="400" value="120" aria-label="Display tempo"> BPM</label>
+</div>
+<div id="info"></div>
+<div class="line caption"><span>Signal flow</span><span id="count"></span></div>
+<div id="chain"></div>
+<footer>Calculated values use the reconstructed DSP. Tempo changes the timing readout only. A beat is a quarter note. Delay and reverb are added to the dry signal, and the delay also feeds the reverb.<br><br>Input gain, bypass, gate, key, scale and limiter stay under session control. Artist names identify the plugin’s presets. They do not document the artists’ studio setups.</footer>
+</div>
+</main>
+<script type="application/json" id="data">@@BANK@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const db=JSON.parse($('data').textContent);
+const pad=n=>String(n).padStart(3,'0');
+let current=db.presets[0], mode='Lead', notes='';
+const add=(tag,parent,s,cls='')=>{
+ const el=document.createElement(tag);el.className=cls;el.textContent=s;parent.append(el);return el
+};
+const normalize=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}|ـ/gu,'').replace(/[ىئ]/g,'ي').replace(/ة/g,'ه').replace(/[^\p{N}\p{L}]+/gu,' ').trim();
+const searchTerms=db.presets.map(p=>normalize(p.name+' '+p.keywords+' '+pad(p.number)));
+function display(key,v){
+ const spec=db.parameters[key];
+ if(spec.choices.length) return spec.choices[v];
+ const sign=(v>0 && ['dB','st'].includes(spec.unit))?'+':'';
+ return sign+Number(v.toFixed(4))+(spec.unit==='%'?'':' ')+spec.unit;
+}
+function tempo(){return Math.min(400,Math.max(40,Number($('bpm').value)||120))}
+function draw(){
+ const variant=current.variants[mode], v=variant.values, lead=current.variants.Lead.values;
+ $('category').textContent=current.category+'  /  '+pad(current.number);
+ $('name').textContent=current.name;$('aliases').textContent=current.keywords;
+ $('count').textContent=variant.enabled.length+' effects + output';
+ $('info').textContent=mode==='Lead'?'Factory settings. Select Hook or Adlib to see how the settings change.':'Derived from Lead. Green values mark changed settings and new effects.';
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.textContent===mode));
+ $('chain').replaceChildren();
+ const lines=[current.name+'  /  '+mode+'  /  '+current.category,'VOCOLOCO 1.1.0    •    '+tempo()+' BPM','',mode==='Lead'?'Factory recipe':'Computed from the factory recipe using the '+mode+' variation.','Only enabled modules are shown. Calculated settings are estimates from the reconstructed DSP.',''];
+ let num=0;
+ for(const stage of db.stages){
+  const sw=stage.switch;
+  if(sw && !v[sw])continue;
+  const row=add('article',$('chain'),'');
+  const label=add('h2',row,'');
+  const id=String(++num).padStart(2,'0');
+  add('span',label,id);label.append(stage.name);
+  const added=sw && !lead[sw];
+  if(added) label.className='change';
+  lines.push(id+'  '+stage.name);
+  const body=add('div',row,''), fields=add('dl',body,'');
+  for(const [k,name] of Object.entries(stage.fields)){
+   const value=display(k,v[k]);
+   const pair=add('div',fields,'');add('dt',pair,name);
+   const val=add('dd',pair,value);
+   if(added||v[k]!==lead[k]){
+    val.className='change';val.title=added?'Enabled in '+mode:'Lead  '+display(k,lead[k]);
+   }
+   lines.push('    '+name+'  '+value);
+  }
+  const calc={...variant.derived[sw]};
+  if(sw==='dlyOn'){
+   const t=v.dlyTime;
+   const ms=t===0?85:t===1?135:Math.min(2400,[0,0,.25,1/3,.5,.75,1,1.5,2][t]*60000/tempo());
+   calc[t<2?'Fixed delay':'Delay at '+tempo()+' BPM']=Number(ms.toFixed(2))+' ms';
+  }
+  if(sw==='treOn')calc['Cycle at '+tempo()+' BPM']=Number(([4,2,1,.5,1/3,.25,.125][v.treRate]*60000/tempo()).toFixed(2))+' ms';
+  if(Object.keys(calc).length){
+   const el=add('div',body,'','calc');
+   for(const [key,value] of Object.entries(calc)){
+    add('span',el,key+'  '+value); lines.push('    Calculated    '+key+'  '+value);
+   }
+  }
+  lines.push('');
+ }
+ notes=lines.join('\n')+'\nInput gain, gate, key, scale, bypass and limiter follow the session.\n';
+}
+function select(item){
+ current=item;
+ for(const b of $('presets').children)b.setAttribute('aria-current',String(+b.dataset.id===item.number));
+ $('mobile').value=item.number;draw();
+ window.scrollTo(0,0);
+}
+function filter(){
+ const q=normalize($('search').value).split(/\s+/);
+ const items=db.presets.filter((p,i)=>(!$('bank').value || p.category===$('bank').value) && q.every(t=>searchTerms[i].includes(t)));
+ $('total').textContent=items.length+' / '+db.presets.length+' presets';
+ $('detail').hidden=!items.length;$('empty').hidden=!!items.length;
+ $('presets').replaceChildren();$('mobile').replaceChildren();
+ for(const p of items){
+  const btn=add('button',$('presets'),'');btn.dataset.id=p.number;
+  add('span',btn,pad(p.number));btn.append(p.name);btn.onclick=()=>select(p);
+  $('mobile').add(new Option(pad(p.number)+'   '+p.name,p.number));
+ }
+ if(items.length)select(items.includes(current)?current:items[0]);
+ $('presets').scrollTop=0;
+}
+function download(body,type,name){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([body],{type}));link.download=name;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+}
+const chosen=()=>current.variants[mode];
+const filename=()=>chosen().file.split('/').pop();
+$('download').onclick=()=>{
+ const attrs=Object.entries(chosen().values).map(([k,v])=>k+'="'+v+'"').join(' ');
+ download('<?xml version="1.0" encoding="UTF-8"?>\n<VOCOLOCO_PRESET '+attrs+' />\n','application/xml',filename());
+};
+$('text').onclick=()=>download(notes,'text/plain;charset=utf-8',filename().replace(/\.voco$/,'.txt'));
+$('bank').add(new Option('All categories',''));
+for(const c of db.categories)$('bank').add(new Option(c,c));
+for(const m of db.modes)add('button',$('modes'),m).onclick=()=>{mode=m;draw()};
+$('search').oninput=filter;$('bank').onchange=filter;
+$('mobile').onchange=()=>select(db.presets[Number($('mobile').value)-1]);
+$('bpm').oninput=draw;$('bpm').onchange=()=>{$('bpm').value=tempo();draw()};
+$('reset').onclick=()=>{$('search').value='';$('bank').value='';filter()};
+filter();
+</script>
+</body>
+</html>

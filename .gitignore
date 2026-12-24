@@ -1,0 +1,13 @@
+.DS_Store
+/build/
+/build-*/
+/builds/
+/dist/
+/decompiled/
+/Presets/
+/Presets.zip
+*.pkg
+/.vs/
+/out/
+/CMakeUserPresets.json
+__pycache__/
